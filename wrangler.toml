@@ -1,0 +1,20 @@
+name = "ncc-clearinghouse"
+main = ".open-next/worker.js"
+compatibility_date = "2025-12-30"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# Environment variables are injected at deploy time.
+# Use `wrangler secret put NEXT_PUBLIC_SUPABASE_URL` and
+# `wrangler secret put NEXT_PUBLIC_SUPABASE_ANON_KEY` before first deploy.
+# Do NOT commit values here. EVE is a public-repo pattern even when
+# the repo is private.
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
