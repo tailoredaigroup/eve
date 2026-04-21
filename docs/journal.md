@@ -73,12 +73,16 @@ See `docs/phase0-blockers.md`. Three gates:
 ### Verification status
 
 - [x] EVE repo at `E:/eve` with detached git history
-- [x] Initial commit `452294f` on `main` branch
+- [x] Initial commit `452294f` on `main` branch, second commit `1ec5124` for Phase 0 docs
 - [x] No secrets staged (confirmed: only .env.example)
-- [x] src/ file+dir counts match NCC exactly
+- [x] src/ file+dir counts match NCC exactly (242 files, 146 dirs)
 - [x] All 6 post-kill missing top-level items copied
 - [x] Package name updated to `eve`
-- [x] All excluded dirs (.git, node_modules, .next, .open-next, .wrangler) removed from copy before git init
-- [ ] npm install completed (running at session end)
-- [ ] `npx tsc --noEmit` passes (pending install)
-- [ ] Tony's midday review complete
+- [x] All excluded dirs removed before git init
+- [ ] **npm install DEFERRED** — hung on Windows after ~17 minutes. Node_modules reached ~8.8GB with 765 package.jsons but no final `.package-lock.json` flag written. Killed and handed off. Fresh install will run on Cloudflare Linux automatically on first push. Partial `/e/eve/node_modules/` left on disk; afternoon session or Tony can `rm -rf node_modules && npm install` with fresh state.
+- [ ] `npx tsc --noEmit` **not run** — requires completed install. Will run on Cloudflare CI on first push. Alternatively, afternoon session can retry install then tsc.
+- [ ] Tony's midday review complete (awaits)
+
+### Why the deferred install is acceptable
+
+Per NCC's CLAUDE.md: "Deploy via `git push` to main. Cloudflare builds automatically on Linux. Do NOT deploy from Windows locally." The authoritative build/test environment is Cloudflare's Linux container, not Windows. A Windows local install is only needed for `npm run dev` iteration. Phase 0 does not require any dev server runs — it's a structural clone with no behavioral changes. Tests + typecheck will run on Cloudflare on the first push after Phase 1 begins. The hang is a Windows I/O issue, not a repo-integrity issue.
