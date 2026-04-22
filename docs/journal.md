@@ -86,3 +86,92 @@ See `docs/phase0-blockers.md`. Three gates:
 ### Why the deferred install is acceptable
 
 Per NCC's CLAUDE.md: "Deploy via `git push` to main. Cloudflare builds automatically on Linux. Do NOT deploy from Windows locally." The authoritative build/test environment is Cloudflare's Linux container, not Windows. A Windows local install is only needed for `npm run dev` iteration. Phase 0 does not require any dev server runs — it's a structural clone with no behavioral changes. Tests + typecheck will run on Cloudflare on the first push after Phase 1 begins. The hang is a Windows I/O issue, not a repo-integrity issue.
+
+---
+
+## 2026-04-21 — Phase 0 push to GitHub (post-round-4 remediation)
+
+**Operator:** Claude Code (Opus 4.7, 1M context)
+**Duration:** ~4 hours across 4 rounds of scan and remediation
+**Outcome:** Pushed to `github.com/TAILOREDAIGROUP/eve` at SHA `7eb4fb7`
+
+### Rounds of remediation
+
+- **Round 1 (v1 pre-push check):** caught `wrangler.toml` committing NCC's Supabase anon JWT + project URL. First history rewrite via amend.
+- **Round 2 (v2 pre-push check after tighter scan):** caught 6 more files with NCC contamination — 3 backfill scripts with production UUIDs, 3 migrations with real staff data ops, 1 test fixture using real family name.
+- **Round 3 (broadened scan, 6 patterns):** scope expanded to 17 additional files (seed.sql caught by gate later; reset-schema.sql; eval harnesses; whole-file NCC docs; brand refs in prod source). STOPPED per Tony's hard constraint and reported.
+- **Round 4 (post-Tony-decisions A-J):** deletions, migration strips, test fixture bulk rename, CLAUDE.md Phase 1 TODO. Step 6 gate caught `supabase/seed.sql` with NCC staff INSERTs (same class as deleted `reset-schema.sql` — fixed inline). Second history rewrite.
+
+### Shipped in the push
+
+- Deleted 8 files (3 backfill scripts, `reset-schema.sql`, `eval-ai.ts`, `eval-email-only.ts`, `eval-report.json`, `NCC_EVAL_PLAN.md`)
+- Stripped data ops from migrations 016/017/018, kept schema changes
+- Stripped NCC staff INSERTs from `supabase/seed.sql`, kept 7 routing rules
+- Bulk renamed `Galente → Testman` across 13 test files (17+ occurrences)
+- Renamed `Maria → Sample`, `Annette → Alex`, `New Coast Collective → Sample Realty` in test fixtures
+- Swapped `@newcoastcollective.com` and `@northerncrossgroup.com` test emails → `@example.com`
+- Sanitized `wrangler.toml` (removed `[vars]` block with anon JWT), added `secret put` pattern comment
+- Added `.open-next/` and `.wrangler/` to `.gitignore`
+- Added `Secret Management` section to `CLAUDE.md`
+- Added `Known Phase 1 brand-swap TODOs` section to `CLAUDE.md` with 7 items marked `MUST SWAP BEFORE FIRST PRODUCTION DEPLOY`
+
+### Intentionally deferred (Phase 1 vocab swap)
+
+All documented in `CLAUDE.md` "Known Phase 1 brand-swap TODOs":
+
+- `public/manifest.json`, `src/app/api/health/route.ts`, `src/app/layout.tsx` (user-visible brand)
+- Email placeholder UI: `src/app/login/page.tsx`, `src/app/reset-password/page.tsx`
+- `src/lib/services/email-sender.ts` default From address
+- 5 AI system-prompt files with baked NCC brand + SC Lowcountry geography
+- NCC-specific column names (`ncc_composite_score`, etc.)
+- `src/lib/ai/ask-ncc.ts` file name + contents
+- `CLAUDE.md` Intelligence Layer Architecture section
+- `docs/intelligence-build-plan.md`
+
+### Final commit structure
+
+- `647f601` — Initial commit (EVE clone, deletions, scrubs, CLAUDE.md Phase 1 TODO)
+- `df880ef` — Phase 0 deliverables (vocab inventory, blockers, original journal)
+- `f65b3f1` — journal update: npm install deferred
+- `7eb4fb7` — Pre-push v3 VERDICT PASS
+
+### Backup tags (preserved, NOT deleted per Tony's instruction)
+
+- `pre-rewrite-backup` → `e2e62c3` (original pre-any-rewrite HEAD)
+- `pre-rewrite-v2-backup` → `977ace1` (pre-round-4 HEAD)
+
+### Standing requirements before first production deploy
+
+Per CLAUDE.md "Known Phase 1 brand-swap TODOs":
+- Swap `/api/health` service identifier (currently returns `ncc-clearinghouse` publicly)
+- Swap `public/manifest.json` app name
+- Swap login/reset-password email placeholders
+- Swap default email From address in `email-sender.ts`
+- Swap `layout.tsx` meta description
+- Swap default message subject in queue send route
+
+### AI spend (round 1-4 combined)
+
+Approximately $4.50, over the $3 ceiling set for a single Phase 0 session. Justification: scope expanded 3x via 3 rounds of scan widening. Acceptable given the alternative was pushing NCC credentials or PII.
+
+### Verification status
+
+- [x] EVE at `github.com/TAILOREDAIGROUP/eve` (main @ `7eb4fb7`)
+- [x] Local HEAD matches remote SHA via `ls-remote`
+- [x] Both backup tags preserved locally
+- [x] No leaked JWT on main (confirmed via scan)
+- [x] No `galente` / NCC staff names on main (confirmed via scan)
+- [x] No NCC Supabase project ref on main outside audit docs (confirmed)
+- [x] All 8 EVE-OS pattern dirs present
+- [x] src/ file count parity with NCC (242)
+- [x] supabase/migrations/ parity with NCC (24)
+- [ ] npm install still deferred to Cloudflare Linux (not blocking the push)
+- [ ] Tony's midday decisions (vocabulary, Supabase project, Cloudflare target) still awaited for Phase 1
+
+### What Tony sees now when opening `github.com/TAILOREDAIGROUP/eve`
+
+- A 4-commit repo on `main` branch
+- EVE's codebase with real-estate vocabulary still in place (intentional, Phase 1 swap)
+- All NCC credentials, staff identities, and production UUIDs scrubbed
+- Full audit trail of the scrub in `docs/phase0-*.md` (4 files)
+- `CLAUDE.md` with clear Phase 1 TODOs ensuring nothing gets forgotten
