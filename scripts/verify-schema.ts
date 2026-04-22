@@ -1,7 +1,10 @@
 #!/usr/bin/env npx tsx
 /**
  * Verify the Supabase schema matches the codebase expectations.
- * Run after executing reset-schema.sql in the Supabase SQL Editor.
+ * Run after applying the migrations in supabase/migrations against the
+ * target Supabase project. Reads NEXT_PUBLIC_SUPABASE_URL and
+ * SUPABASE_SERVICE_ROLE_KEY from .env.local (or .env). Exits non-zero if
+ * any expected table or column is missing.
  */
 
 import * as dotenv from 'dotenv';
