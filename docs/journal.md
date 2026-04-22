@@ -175,3 +175,51 @@ Approximately $4.50, over the $3 ceiling set for a single Phase 0 session. Justi
 - All NCC credentials, staff identities, and production UUIDs scrubbed
 - Full audit trail of the scrub in `docs/phase0-*.md` (4 files)
 - `CLAUDE.md` with clear Phase 1 TODOs ensuring nothing gets forgotten
+
+---
+
+## 2026-04-21 — Launchpad prep session
+
+**Operator:** Claude Code (Opus 4.7, 1M context)
+**Mode:** EXECUTION (low-risk, deterministic prep — no vocab/infra decisions made)
+**Duration:** ~25 min wall clock
+
+### Shipped (4 commits, pushed to origin/main)
+
+- `d82c457` — Fixed `/api/health` service identifier (`ncc-clearinghouse` → `eve`). Updated matching assertion in `src/__tests__/api/health.test.ts`. Verified `src/__tests__/ui/mobile.test.ts` had no coupled assertion.
+- `ed098ae` — Updated stale doc comment in `scripts/verify-schema.ts` (was referencing the deleted `reset-schema.sql`). Comment-only edit; no logic changes.
+- `0f58330` — Created `docs/PHASE-1-KICKOFF.md` as the entry point for the next CLI session. Contains pre-flight checklist (Tony's prerequisites), 6-step Phase 1 work order, open product questions, hard constraints.
+- `3a24ba8` — Created `docs/launchpad-check.md` as audit record of the pre-push regression scan.
+
+### What was intentionally NOT done
+
+- No vocab swaps applied. Phase 1, Tony's call.
+- No AI system prompt rewrites. Phase 1.
+- No edits to `manifest.json`, `layout.tsx` meta, email templates, login/reset-password placeholders, `email-sender.ts` From address. Phase 1.
+- No `npm install` or local builds. Per `feedback_no_local_*.md` memory, Cloudflare Linux is authoritative.
+- CLAUDE.md not edited. The `/api/health` item is now resolved but the broader Phase 1 brand-swap TODO list remains canonical for the next session.
+- No backup tags touched.
+
+### Pre-push verification
+
+- Working tree clean
+- `git log --oneline -8` shows the expected commit sequence
+- Local HEAD matched expected post-session SHA before push
+- Backup tags `pre-rewrite-backup` and `pre-rewrite-v2-backup` both present
+- Leak scans:
+  - `@northerncrossgroup.com`: clean (no production-source hits)
+  - `auzenvrewgomyzpdfink`: clean (only in `docs/phase0-*`)
+  - `Galente`: clean (no production-source hits)
+  - `@newcoastcollective.com`: 3 production-source hits identical to HEAD `bbfe260` (the v3-PASS state). Documented as DEFERRED per Decision H. No new hits introduced this session. Tony reviewed and approved push.
+
+### Phase 1 still blocked on Tony's midday decisions
+
+- 7 vocab picks (`docs/phase0-blockers.md`)
+- Supabase project + credentials in `.env.local`
+- Cloudflare subdomain + Worker name confirmation
+
+When all three are complete, the next CLI session reads `docs/PHASE-1-KICKOFF.md` and executes the 6-step Phase 1 work order.
+
+### AI spend this session
+
+~$0.60 estimated. Mostly file reads, 4 small commits, 1 doc write. Well under the $2 ceiling.
