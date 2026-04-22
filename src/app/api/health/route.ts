@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 export async function GET() {
   const health = {
     status: 'ok',
-    service: 'ncc-clearinghouse',
+    service: 'eve',
     version: '0.1.0',
     timestamp: new Date().toISOString(),
     checks: {

@@ -15,7 +15,7 @@ describe('Health Check API', () => {
 
     expect(response.status).toBe(200);
     expect(body.status).toBe('ok');
-    expect(body.service).toBe('ncc-clearinghouse');
+    expect(body.service).toBe('eve');
     expect(body.version).toBe('0.1.0');
     expect(body.timestamp).toBeDefined();
     expect(body.checks.database).toBe('unconfigured');
